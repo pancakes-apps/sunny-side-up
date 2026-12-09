@@ -1,99 +1,142 @@
 <script lang="ts" setup>
 const timerStore = useTimerStore()
 
-const { sessionId } = defineProps<{ sessionId: number }>()
+// ring: the digits sit inside the yolk ring. inline: digits left, buttons right (day strip)
+const { sessionId, ring = false, inline = false } = defineProps<{ sessionId: number, ring?: boolean, inline?: boolean }>()
 
 const isSessionRunning = computed(() => {
-    return timerStore.runningIntervalId && timerStore.activeSession?.id === sessionId
+    return timerStore.runningIntervalId !== undefined && timerStore.activeSession?.id === sessionId
 })
 
-const sessionTime = timerStore.getSessionTime()
+// only the session that's up now can be started
+const isUpNow = computed(() => timerStore.activeSession?.id === sessionId)
 
-const sessionTimeInHours = ref<number>(hour(sessionTime.value))
-const sessionTimeInMinutes = ref<number>(min(sessionTime.value))
-const sessionTimeInSeconds = ref<number>(sec(sessionTime.value))
+// this session's own time left, in whole seconds
+const sessionTime = computed(() => timerStore.getRemainingSessionTime(sessionId))
 
-// component
-const displaySessionTime = computed( () => {
-    const h = String(hour(sessionTime.value)).padStart(2,'0')
-    const m = String(min((sessionTime.value))).padStart(2,'0')
-    const s = String(sec(sessionTime.value)).padStart(2,'0')
-    return `${h}:${m}:${s}`
-})
+// edited as two-digit text, so the editor reads like the timer ("03", not "3")
+const pad = (n: number) => String(n).padStart(2, '0')
+const sessionTimeInHours = ref<string>(pad(hour(sessionTime.value)))
+const sessionTimeInMinutes = ref<string>(pad(min(sessionTime.value)))
+const sessionTimeInSeconds = ref<string>(pad(sec(sessionTime.value)))
 
-const handleStartSession = () => {
-    timerStore.startSession(sessionId)
-}
+const digits = computed(() => [
+    pad(hour(sessionTime.value)),
+    pad(min(sessionTime.value)),
+    pad(sec(sessionTime.value)),
+])
 
-const handlePauseSession = () => {
-    timerStore.pauseSession(sessionId)
+const handleStartPause = () => {
+    if (isSessionRunning.value) {
+        timerStore.pauseSession(sessionId)
+    } else {
+        timerStore.startSession(sessionId)
+    }
 }
 
 const editSessionTime = ref<boolean>(false)
 
-const handleToggleEditSection = () => {
-    // toggle the section and update the time in hours and mins
-    editSessionTime.value = !editSessionTime.value
-
-    sessionTimeInHours.value = hour(sessionTime.value)
-    sessionTimeInMinutes.value = min(sessionTime.value)
-    sessionTimeInSeconds.value = sec(sessionTime.value)
+const openEditor = () => {
+    sessionTimeInHours.value = pad(hour(sessionTime.value))
+    sessionTimeInMinutes.value = pad(min(sessionTime.value))
+    sessionTimeInSeconds.value = pad(sec(sessionTime.value))
+    editSessionTime.value = true
 }
 
-const handleEditTime = () => {
-    if (editSessionTime.value) {
-        timerStore.editTime(
-            (sessionTimeInHours.value * 60 * 60) + (sessionTimeInMinutes.value * 60) + sessionTimeInSeconds.value
-        )
-    }
+const handleSaveTime = () => {
+    const h = Math.max(0, Number(sessionTimeInHours.value) || 0)
+    const m = Math.min(59, Math.max(0, Number(sessionTimeInMinutes.value) || 0))
+    const s = Math.min(59, Math.max(0, Number(sessionTimeInSeconds.value) || 0))
 
-    handleToggleEditSection()
+    timerStore.editTime(sessionId, h * 3600 + m * 60 + s)
+    editSessionTime.value = false
 }
-
-onMounted(() => {
-    timerStore.setCurrentSessionComponentId(sessionId)
-})
 </script>
 
 <template>
-    <div class="w-full">
-        <p v-if="!editSessionTime" :class="['text-[clamp(2.5rem,12vw,10rem)] transition text-center', isSessionRunning ? '' : 'opacity-50']">{{ displaySessionTime }}</p>
+    <div class="w-full flex flex-col items-center" :class="inline ? 'lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-10' : ''">
+        <div :class="ring ? 'relative mx-auto grid aspect-square w-[min(86vw,26rem)] place-items-center' : 'w-full lg:flex-1'">
+        <!-- decoration only: clicks pass through to the digits and the time fields -->
+        <TimerRing v-if="ring" class="pointer-events-none absolute inset-0 size-full" />
+        <!-- the digits size themselves to the column (container query units), so they
+             fill a phone and never overflow the desktop column -->
+        <div class="@container" :class="ring ? 'relative w-[70%]' : 'w-full'">
+            <Transition name="fade" mode="out-in">
+            <p
+                v-if="!editSessionTime"
+                class="text-center font-medium tabular-nums leading-none tracking-tight text-[clamp(3.25rem,21cqw,10rem)] transition-[opacity,text-shadow] duration-700"
+                :class="[
+                    isSessionRunning ? 'opacity-100 [text-shadow:var(--theme-glow)]' : 'opacity-60',
+                    inline ? 'lg:text-left' : '',
+                ]"
+                :aria-label="`${digits[0]} hours ${digits[1]} minutes ${digits[2]} seconds left`"
+                role="timer"
+            >{{ digits.join(':') }}</p>
 
-        <div v-else class="text-[clamp(2.5rem,12vw,10rem)] flex items-center justify-center">
-            <div class="flex items-center">
-                <input placeholder="00" type="number" min="0" class="outline-0 border-0 no-spinner w-16 sm:w-24 md:w-32 lg:w-42" v-model="sessionTimeInHours">
-                <p>:</p>
-            </div>
-
-            <div class="flex items-center">
-                <input placeholder="00" type="number" min="0" max="59" class="outline-0 border-0 no-spinner w-16 sm:w-24 md:w-32 lg:w-42" v-model="sessionTimeInMinutes">
-                <p>:</p>
-            </div>
-
-            <div class="flex flex-col">
-                <input placeholder="00" type="number" min="0" max="59" class="outline-0 border-0 no-spinner w-16 sm:w-24 md:w-32 lg:w-42" v-model="sessionTimeInSeconds">
-            </div>
+            <form
+                v-else
+                class="flex items-center justify-center font-medium tabular-nums leading-none tracking-tight text-[clamp(3.25rem,21cqw,10rem)]"
+                :class="inline ? 'lg:justify-start' : ''"
+                @submit.prevent="handleSaveTime"
+            >
+                <input v-model="sessionTimeInHours" aria-label="Hours" placeholder="00" type="text" inputmode="numeric" maxlength="2" @focus="($event.target as HTMLInputElement).select()"
+                    class="time-input">
+                <span class="opacity-60">:</span>
+                <input v-model="sessionTimeInMinutes" aria-label="Minutes" placeholder="00" type="text" inputmode="numeric" maxlength="2" @focus="($event.target as HTMLInputElement).select()"
+                    class="time-input">
+                <span class="opacity-60">:</span>
+                <input v-model="sessionTimeInSeconds" aria-label="Seconds" placeholder="00" type="text" inputmode="numeric" maxlength="2" @focus="($event.target as HTMLInputElement).select()"
+                    class="time-input">
+                <button type="submit" class="sr-only">Save time</button>
+            </form>
+            </Transition>
         </div>
-    </div>
-
-    <!-- Time -->
-    <div class="mt-5 flex items-center justify-center gap-3 text-[clamp(0.875rem,2.5vw,1.25rem)]">
-        <button class="cursor-pointer" v-if="!editSessionTime" @click="handleStartSession">start</button>
-        <button class="cursor-pointer" v-if="!editSessionTime" @click="handlePauseSession">stop</button>
-        <div class="flex items-center gap-2">
-            <button class="cursor-pointer" @click="handleEditTime">{{editSessionTime ? 'save' : 'edit'}}</button>
-            <button class="cursor-pointer" v-if="editSessionTime" @click="editSessionTime = false">cancel</button>
         </div>
+
+        <Transition name="fade" mode="out-in">
+            <div v-if="!editSessionTime" key="controls" class="mt-8 flex flex-wrap items-center justify-center gap-3" :class="inline ? 'lg:mt-0' : ''">
+                <button
+                    class="btn-primary min-w-28 px-7 py-2.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none disabled:saturate-50"
+                    :disabled="!isUpNow"
+                    @click="handleStartPause"
+                >
+                    <Transition name="fade" mode="out-in">
+                        <span :key="isSessionRunning ? 'pause' : 'start'" class="inline-block">{{ isSessionRunning ? 'Pause' : 'Start' }}</span>
+                    </Transition>
+                </button>
+                <button
+                    class="btn-secondary px-5 py-2.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                    :disabled="isSessionRunning"
+                    :title="isSessionRunning ? 'Pause the session to edit its time' : undefined"
+                    @click="openEditor"
+                >Edit time</button>
+            </div>
+            <div v-else key="editor" class="mt-8 flex flex-wrap items-center justify-center gap-3" :class="inline ? 'lg:mt-0' : ''">
+                <button class="btn-primary px-7 py-2.5 cursor-pointer" @click="handleSaveTime">Save time</button>
+                <button class="btn-secondary px-5 py-2.5 cursor-pointer" @click="editSessionTime = false">Cancel</button>
+            </div>
+        </Transition>
+
+        <Transition name="fade">
+            <p v-if="!isUpNow && !editSessionTime" class="mt-4 text-sm text-ink/75" :class="inline ? 'lg:basis-full lg:text-right' : ''">
+                Finish session {{ sessionId === 1 ? 'two' : 'one' }} to start this one.
+            </p>
+        </Transition>
     </div>
 </template>
 
 <style scoped>
-.no-spinner::-webkit-outer-spin-button,
-.no-spinner::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
+.time-input {
+    width: 1.3em;
+    min-width: 0;
+    text-align: center;
+    background: color-mix(in srgb, var(--theme-tint) 9%, transparent);
+    border-radius: 0.15em;
+    outline: none;
+    transition: background-color 150ms ease;
 }
-.no-spinner {
-  -moz-appearance: textfield;
+
+.time-input:focus {
+    background: color-mix(in srgb, var(--theme-tint) 18%, transparent);
 }
 </style>

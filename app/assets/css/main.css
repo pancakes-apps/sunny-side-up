@@ -1,8 +1,588 @@
 @import "tailwindcss";
 
+/* Colours the components use. Each one points at a theme variable below, so a
+   class like `text-ink/70` or `bg-accent` follows whichever theme is active. */
+@theme {
+    --color-ink: var(--theme-ink);
+    --color-tint: var(--theme-tint);
+    --color-line: var(--theme-line);
+    --color-accent: var(--theme-accent);
+    --color-on-accent: var(--theme-on-accent);
+    --color-danger: var(--theme-danger);
+    --color-live: var(--theme-live);
+    --color-accent-2: var(--theme-accent-2);
+    --radius-card: var(--theme-radius-card);
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ================= themes =================
+   The theme is set on <html data-theme="…"> before the page draws (nuxt.config),
+   and changed from the theme picker. */
+
+/* Pancakes: the brand look. Batter page, Midnight text, Maple for what's "on",
+   Flour borders and the flat "sticker" shadow that sinks when you press. */
+:root,
+:root[data-theme="pancakes"] {
+    --theme-page: #FDF0DD;
+    /* a soft maple sun in the corner: sunny side up */
+    --theme-page-art:
+        radial-gradient(circle at 88% 6%, rgb(252 171 73 / 0.38) 0, rgb(252 171 73 / 0.16) 16rem, transparent 30rem),
+        radial-gradient(circle at 0% 100%, rgb(255 234 168 / 0.55), transparent 26rem);
+    --theme-ink: #14142E;
+    --theme-tint: #14142E;
+    --theme-line: #DDDDDD;
+    --theme-accent: #FCAB49;
+    --theme-on-accent: #14142E;
+    --theme-danger: #EF476F;
+    --theme-on-danger: #14142E;
+    --theme-live: #A7C957;
+    --theme-accent-2: #3A5C8E;
+    --theme-text-shadow: none;
+    --theme-glow: none;
+    --theme-focus: #14142E;
+    --theme-radius-card: 1rem;
+    --theme-radius-control: 0.75rem;
+
+    --surface-bg: #FFF9F1;
+    --surface-border: 2px solid #DDDDDD;
+    --surface-shadow: 0 4px 0 0 #DDDDDD;
+    --surface-blur: none;
+
+    --button-bg: #FFF9F1;
+    --button-border: 2px solid #DDDDDD;
+    --button-shadow: 0 3px 0 0 #DDDDDD;
+    --button-hover-bg: #FFFFFF;
+    --primary-border: 2px solid #E8963A;
+    --primary-shadow: 0 4px 0 0 #E8963A;
+    --danger-border: 2px solid #D63A5F;
+    --danger-shadow: 0 4px 0 0 #D63A5F;
+    --press-shift: translateY(4px);
+    --button-tracking: 0.03em;
+
+    --thumb-bg: #FCAB49;
+    --thumb-shadow: 0 2px 0 0 #E8963A;
+    --thumb-ink: #14142E;
+
+    --check-border: 2px solid rgb(20 20 46 / 0.45);
+    --check-bg: #FFFFFF;
+    --check-mark: #14142E;
+
+    color-scheme: light;
+}
+
+/* Glass: tinted glass over a pink-to-cyan gradient, with a light blue accent. */
+:root[data-theme="glass"] {
+    --theme-page: #9C9FDE;
+    --theme-page-art: radial-gradient(ellipse 100% 100% at 0% 20%, #FB95F1 20%, #9C9FDE 55%, #00B5D5 100%);
+    --theme-ink: #FFFFFF;
+    --theme-tint: #FFFFFF;
+    --theme-line: rgb(255 255 255 / 0.22);
+    --theme-accent: #6A97FA;
+    --theme-on-accent: #FFFFFF;
+    --theme-danger: #F0607E;
+    --theme-on-danger: #FFFFFF;
+    --theme-live: #6A97FA;
+    --theme-accent-2: #F7A8E8;
+    /* keeps white text readable over the bright pink end of the gradient */
+    --theme-text-shadow: 0 1px 2px rgb(27 22 64 / 0.2);
+    --theme-glow: 0 0 40px rgb(106 151 250 / 0.6), 0 1px 2px rgb(27 22 64 / 0.2);
+    --theme-focus: rgb(255 255 255 / 0.9);
+    --theme-radius-card: 1.5rem;
+    --theme-radius-control: 9999px;
+
+    --surface-bg: rgb(44 38 118 / 0.26);
+    --surface-border: 1px solid rgb(255 255 255 / 0.18);
+    --surface-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.22),
+        0 18px 40px -20px rgb(27 22 64 / 0.5),
+        0 2px 6px -2px rgb(27 22 64 / 0.15);
+    --surface-blur: blur(20px) saturate(140%);
+
+    --button-bg: rgb(44 38 118 / 0.22);
+    --button-border: 1px solid rgb(255 255 255 / 0.22);
+    --button-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+    --button-hover-bg: rgb(44 38 118 / 0.34);
+    --primary-border: 0 solid transparent;
+    --primary-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.5),
+        inset 0 -1px 0 rgb(27 22 64 / 0.15),
+        0 10px 26px -10px rgb(106 151 250 / 0.9);
+    --danger-border: 0 solid transparent;
+    --danger-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.45),
+        inset 0 -1px 0 rgb(27 22 64 / 0.15),
+        0 10px 26px -10px rgb(240 96 126 / 0.9);
+    --press-shift: scale(0.96);
+    --button-tracking: 0;
+
+    --thumb-bg: rgb(255 255 255 / 0.25);
+    --thumb-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 4px 12px -4px rgb(27 22 64 / 0.3);
+    --thumb-ink: #FFFFFF;
+
+    --check-border: 1.5px solid rgb(255 255 255 / 0.75);
+    --check-bg: rgb(255 255 255 / 0.1);
+    --check-mark: #FFFFFF;
+
+    color-scheme: dark;
+}
+
+html {
+    background: var(--theme-page);
+}
 
 body {
-    background: radial-gradient(ellipse 100% 100% at 0% 20%, #FB95F1 20%, #9C9FDE 55%, #00B5D5 100%);
-    color: white;
-    font-family: 'Instrument Sans', sans-serif;
+    min-height: 100dvh;
+    color: var(--theme-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-shadow: var(--theme-text-shadow);
+}
+
+/* the page art sits on a fixed layer, so long lists scroll over it instead of
+   stretching it (background-attachment: fixed is unreliable on iOS) */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--theme-page-art), var(--theme-page);
+}
+
+:focus-visible {
+    outline: 2px solid var(--theme-focus);
+    outline-offset: 2px;
+}
+
+/* switching themes crossfades the whole page (see useTheme) */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 450ms;
+    animation-timing-function: var(--ease-out-soft);
+}
+
+/* pinning spaces in the yolk: the timer glides to its new centre, the spaces slide in
+   from the right, and the header's Spaces button morphs into the pin (see useLayout) */
+.vt-yolk-timer { view-transition-name: yolk-timer; }
+.vt-pinned-spaces { view-transition-name: pinned-spaces; }
+.vt-spaces-toggle { view-transition-name: spaces-toggle; }
+
+::view-transition-group(yolk-timer),
+::view-transition-group(spaces-toggle) {
+    animation-duration: 450ms;
+    animation-timing-function: var(--ease-out-soft);
+}
+
+::view-transition-old(spaces-toggle),
+::view-transition-new(spaces-toggle) {
+    height: 100%;
+    animation-duration: 300ms;
+}
+
+::view-transition-new(pinned-spaces) {
+    animation: pinned-in 450ms var(--ease-out-soft) both;
+}
+
+::view-transition-old(pinned-spaces) {
+    animation: pinned-in 300ms var(--ease-out-soft) reverse both;
+}
+
+@keyframes pinned-in {
+    from { opacity: 0; transform: translateX(2.5rem); }
+}
+
+/* ================= shared pieces =================
+   Same shape in every theme; the variables above decide how they look. */
+
+/* cards, panels, the session switch */
+@utility surface {
+    background: var(--surface-bg);
+    border: var(--surface-border);
+    box-shadow: var(--surface-shadow);
+    -webkit-backdrop-filter: var(--surface-blur);
+    backdrop-filter: var(--surface-blur);
+}
+
+/* quiet buttons: Edit time, Cancel, Back, New space */
+@utility btn-secondary {
+    background: var(--button-bg);
+    border: var(--button-border);
+    box-shadow: var(--button-shadow);
+    border-radius: var(--theme-radius-control);
+    font-weight: 500;
+    letter-spacing: var(--button-tracking);
+    -webkit-backdrop-filter: var(--surface-blur);
+    backdrop-filter: var(--surface-blur);
+    transition: background-color 150ms var(--ease-out-soft), transform 150ms var(--ease-out-soft), box-shadow 150ms ease, opacity 200ms ease;
+
+    &:hover:not(:disabled) {
+        background-color: var(--button-hover-bg);
+    }
+
+    &:active:not(:disabled) {
+        transform: var(--press-shift);
+        box-shadow: none;
+    }
+}
+
+/* the one main action on screen */
+@utility btn-primary {
+    background: var(--theme-accent);
+    color: var(--theme-on-accent);
+    border: var(--primary-border);
+    box-shadow: var(--primary-shadow);
+    border-radius: var(--theme-radius-control);
+    font-weight: 600;
+    letter-spacing: var(--button-tracking);
+    text-shadow: none;
+    transition: filter 150ms var(--ease-out-soft), transform 150ms var(--ease-out-soft), box-shadow 150ms ease, opacity 200ms ease;
+
+    &:hover:not(:disabled) {
+        filter: brightness(1.05);
+    }
+
+    &:active:not(:disabled) {
+        transform: var(--press-shift);
+        box-shadow: none;
+    }
+}
+
+/* actions that delete or reset */
+@utility btn-danger {
+    background: var(--theme-danger);
+    color: var(--theme-on-danger);
+    border: var(--danger-border);
+    box-shadow: var(--danger-shadow);
+    border-radius: var(--theme-radius-control);
+    font-weight: 600;
+    letter-spacing: var(--button-tracking);
+    text-shadow: none;
+    transition: filter 150ms var(--ease-out-soft), transform 150ms var(--ease-out-soft), box-shadow 150ms ease;
+
+    &:hover {
+        filter: brightness(1.05);
+    }
+
+    &:active {
+        transform: var(--press-shift);
+        box-shadow: none;
+    }
+}
+
+/* small "on" badge, e.g. a space whose items are all done */
+@utility accent-fill {
+    background: var(--theme-accent);
+    color: var(--theme-on-accent);
+    text-shadow: none;
+}
+
+/* the sliding thumb of the session switch */
+@utility switch-thumb {
+    background: var(--thumb-bg);
+    box-shadow: var(--thumb-shadow);
+}
+
+/* round checkbox that fills with the accent when ticked */
+@utility check-box {
+    appearance: none;
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 9999px;
+    border: var(--check-border);
+    background: var(--check-bg);
+    cursor: pointer;
+    display: grid;
+    place-content: center;
+    transition: background 200ms var(--ease-out-soft), border-color 200ms ease, transform 250ms var(--ease-spring);
+
+    &::after {
+        content: '';
+        width: 0.55rem;
+        height: 0.3rem;
+        border-left: 2px solid var(--check-mark);
+        border-bottom: 2px solid var(--check-mark);
+        transform: translateY(-1px) rotate(-45deg) scale(0);
+        transition: transform 250ms var(--ease-spring);
+    }
+
+    &:active {
+        transform: scale(0.85);
+    }
+
+    &:checked {
+        background: var(--theme-accent);
+        border-color: var(--theme-accent);
+    }
+
+    &:checked::after {
+        transform: translateY(-1px) rotate(-45deg) scale(1);
+    }
+}
+
+/* ---- motion ---- */
+
+/* items: appearing, leaving, and sliding into place when ticked or reordered */
+.item-move,
+.item-enter-active,
+.item-leave-active {
+    transition: transform 380ms var(--ease-out-soft), opacity 260ms ease;
+}
+
+.item-enter-from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+}
+
+.item-leave-to {
+    opacity: 0;
+    transform: translateX(12px);
+}
+
+/* leaving items step out of the flow so the rest can slide up */
+.item-leave-active {
+    position: absolute;
+    left: 0;
+    right: 0;
+}
+
+/* space cards: added, deleted, and the grid closing the gap */
+.card-move,
+.card-enter-active,
+.card-leave-active {
+    transition: transform 450ms var(--ease-out-soft), opacity 300ms ease;
+}
+
+.card-enter-from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+}
+
+.card-leave-to {
+    opacity: 0;
+    transform: scale(0.95);
+}
+
+/* swapping views in place: sessions, time editor, button labels */
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 220ms ease, transform 280ms var(--ease-out-soft), filter 280ms ease;
+}
+
+.fade-enter-from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(4px);
+}
+
+.fade-leave-to {
+    opacity: 0;
+    transform: translateY(-6px);
+    filter: blur(4px);
+}
+
+/* dialogs: the backdrop fades while the panel rises and settles */
+.dialog-enter-active,
+.dialog-leave-active {
+    transition: opacity 260ms ease;
+}
+
+.dialog-enter-active .dialog-panel {
+    transition: transform 420ms var(--ease-spring), opacity 260ms ease;
+}
+
+.dialog-leave-active .dialog-panel {
+    transition: transform 200ms ease, opacity 200ms ease;
+}
+
+.dialog-enter-from,
+.dialog-leave-to {
+    opacity: 0;
+}
+
+.dialog-enter-from .dialog-panel {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+}
+
+.dialog-leave-to .dialog-panel {
+    opacity: 0;
+    transform: scale(0.97);
+}
+
+/* small info boxes: grow out of the button that opened them */
+.popover-enter-active {
+    transition: opacity 200ms ease, transform 320ms var(--ease-spring);
+}
+
+.popover-leave-active {
+    transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.popover-enter-from,
+.popover-leave-to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+}
+
+/* ---- first-run tour ---- */
+
+.tour-enter-active,
+.tour-leave-active {
+    transition: opacity 400ms ease;
+}
+
+.tour-enter-from,
+.tour-leave-to {
+    opacity: 0;
+}
+
+.tour-enter-active .tour-panel {
+    transition: transform 600ms var(--ease-spring), opacity 400ms ease;
+}
+
+.tour-enter-from .tour-panel {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+}
+
+/* the panel steps aside for the welcome moment */
+.tour-panel-leave-active {
+    transition: transform 350ms var(--ease-out-soft), opacity 300ms ease;
+}
+
+.tour-panel-leave-to {
+    opacity: 0;
+    transform: scale(0.92);
+}
+
+/* steps slide in the direction you're going */
+.step-next-enter-active,
+.step-next-leave-active,
+.step-prev-enter-active,
+.step-prev-leave-active {
+    transition: transform 380ms var(--ease-out-soft), opacity 240ms ease;
+}
+
+.step-next-enter-from,
+.step-prev-leave-to {
+    opacity: 0;
+    transform: translateX(32px);
+}
+
+.step-next-leave-to,
+.step-prev-enter-from {
+    opacity: 0;
+    transform: translateX(-32px);
+}
+
+/* the logo on the first step settles in with a small bounce */
+@keyframes logo-settle {
+    0% { opacity: 0; transform: scale(0.6) rotate(-14deg); }
+    60% { opacity: 1; transform: scale(1.06) rotate(4deg); }
+    100% { transform: scale(1) rotate(0); }
+}
+
+.tour-logo {
+    animation: logo-settle 800ms var(--ease-out-soft) 250ms backwards;
+}
+
+/* the welcome moment: the egg pops in, light bursts out behind it, the words rise */
+@keyframes welcome-pop {
+    0% { opacity: 0; transform: scale(0.4) rotate(-18deg); }
+    55% { opacity: 1; transform: scale(1.12) rotate(5deg); }
+    75% { transform: scale(0.97) rotate(-2deg); }
+    100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes welcome-burst {
+    0% { opacity: 0; transform: scale(0.4); }
+    30% { opacity: 0.9; }
+    100% { opacity: 0; transform: scale(3); }
+}
+
+@keyframes welcome-rise {
+    from { opacity: 0; transform: translateY(16px); filter: blur(6px); }
+}
+
+.welcome-logo {
+    animation: welcome-pop 900ms var(--ease-out-soft) backwards;
+}
+
+.welcome-burst {
+    background: radial-gradient(circle, rgb(255 255 255 / 0.55), color-mix(in srgb, var(--theme-accent) 45%, transparent) 45%, transparent 70%);
+    animation: welcome-burst 1400ms var(--ease-out-soft) 200ms backwards;
+    opacity: 0;
+}
+
+.welcome-burst-late {
+    animation-delay: 550ms;
+}
+
+.welcome-text {
+    animation: welcome-rise 700ms var(--ease-out-soft) 450ms backwards;
+}
+
+.welcome-sub {
+    animation: welcome-rise 700ms var(--ease-out-soft) 650ms backwards;
+}
+
+/* the split layout's timer pane: a warm tint of the accent */
+.split-pane {
+    background: color-mix(in srgb, var(--theme-accent) 16%, transparent);
+    border: 2px solid color-mix(in srgb, var(--theme-accent) 30%, transparent);
+}
+
+/* settings: a drawer from the right on larger screens, a sheet from the bottom on phones */
+.settings-enter-active,
+.settings-leave-active {
+    transition: opacity 250ms ease;
+}
+
+.settings-enter-active .settings-panel,
+.settings-leave-active .settings-panel {
+    transition: transform 380ms var(--ease-out-soft);
+}
+
+.settings-enter-from,
+.settings-leave-to {
+    opacity: 0;
+}
+
+.settings-enter-from .settings-panel,
+.settings-leave-to .settings-panel {
+    transform: translateY(100%);
+}
+
+@media (min-width: 640px) {
+    .settings-enter-from .settings-panel,
+    .settings-leave-to .settings-panel {
+        transform: translateX(calc(100% + 1rem));
+    }
+}
+
+/* one entrance when the app opens: the timer, then the spaces, settle in */
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+        filter: blur(6px);
+    }
+}
+
+.rise-in {
+    /* `backwards`, not `both`: a finished animation that keeps holding its
+       transform/filter would stop glass inside it (like the info box) from blurring */
+    animation: rise-in 700ms var(--ease-out-soft) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0ms !important;
+        animation-duration: 0ms !important;
+    }
 }

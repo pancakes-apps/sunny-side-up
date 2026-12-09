@@ -1,40 +1,50 @@
 <script lang="ts" setup>
+// The timer, drawn three ways:
+// classic: session switch, digits, buttons (the split layout)
+// ring: the same inside the yolk ring (the yolk layout)
+// strip: the day bar on top, digits left and buttons right (the day strip layout)
+const { variant = 'classic' } = defineProps<{ variant?: 'classic' | 'ring' | 'strip' }>()
+
 const timerStore = useTimerStore()
+const dialog = useDialog()
 
 const sessionId = ref<number>(timerStore.activeSession ? timerStore.activeSession.id : 1)
 
-const toggleSessions = (id:number) => {
-    sessionId.value = id
-}
+const handleReset = async () => {
+    const confirmed = await dialog.confirm({
+        title: 'Reset both sessions?',
+        message: 'Both timers go back to 4 hours, and session one is up next.',
+        confirmLabel: 'Reset',
+        tone: 'danger',
+    })
 
+    if (confirmed) {
+        timerStore.resetToDefaults()
+        sessionId.value = 1
+    }
+}
 </script>
 
 <template>
-    <div class="flex w-full md:w-[60%] h-[60vh] md:h-auto p-4 flex-col items-center md:justify-normal justify-center">
-        <div class="rounded-full bg-white/40 mb-[clamp(1rem,4vw,2rem)] flex items-center text-[clamp(0.75rem,2vw,0.875rem)]">
-            <button 
-                @click="() => toggleSessions(1)"
-                :class="[
-                    'transition px-[clamp(0.75rem,2.5vw,1rem)] py-[clamp(0.375rem,1.5vw,0.5rem)] rounded-full cursor-pointer',
-                    sessionId === 1 ? 'bg-black' : '',
-                    timerStore.activeSession?.id === 1 ? 'text-cyan-200 font-semibold' : ''
-                ]"
-            >Session One</button>
-            <button 
-                @click="() => toggleSessions(2)"
-                :class="[
-                    'transition px-[clamp(0.75rem,2.5vw,1rem)] py-[clamp(0.375rem,1.5vw,0.5rem)] rounded-full cursor-pointer',
-                    sessionId === 2 ? 'bg-black' : '',
-                    timerStore.activeSession?.id === 2 ? 'text-cyan-200 font-semibold' : '',
-                ]"
-            >Session Two</button>
-        </div>
+    <section class="flex w-full flex-col" :class="variant === 'strip' ? 'items-stretch' : 'items-center'" aria-label="Timer">
+        <DateLine :align="variant === 'strip' ? 'start' : 'center'" class="mb-5 sm:mb-6" />
+        <TimerDayBar v-if="variant === 'strip'" v-model="sessionId" />
+        <TimerSwitch v-else v-model="sessionId" />
 
-        <TimerSession :session-id="1" v-if="sessionId === 1" />
-        <TimerSession :session-id="2" v-else/>
+        <Transition name="fade" mode="out-in" appear>
+            <TimerSession
+                :key="sessionId"
+                :session-id="sessionId"
+                :ring="variant === 'ring'"
+                :inline="variant === 'strip'"
+                :class="variant === 'ring' ? 'mt-6 sm:mt-8' : 'mt-8 sm:mt-10'"
+            />
+        </Transition>
 
-        <div>
-            <button class="cursor-pointer mt-10" @click="timerStore.resetToDefaults()">rest everything</button>
-        </div>
-    </div>
+        <button
+            class="rise-in [animation-delay:160ms] mt-8 text-sm text-ink/65 hover:text-ink underline-offset-4 hover:underline cursor-pointer transition-colors"
+            :class="variant === 'strip' ? 'self-center lg:self-start' : ''"
+            @click="handleReset"
+        >Reset both sessions</button>
+    </section>
 </template>
