@@ -10,6 +10,7 @@
         </div>
     </main>
     <LayoutFooter />
+    <NuxtPwaManifest />
     <SettingsPanel />
     <AppDialog />
     <Onboarding />
