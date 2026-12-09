@@ -74,26 +74,26 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                 <div
                     ref="panel"
                     :key="current.title + current.message"
-                    class="dialog-panel glass w-full max-w-sm rounded-3xl p-6"
+                    class="dialog-panel surface w-full max-w-sm rounded-card p-6"
                     :role="current.kind === 'confirm' ? 'alertdialog' : 'dialog'"
                     aria-modal="true"
                     aria-labelledby="dialog-title"
                     :aria-describedby="current.message ? 'dialog-message' : undefined"
                 >
                     <h2 id="dialog-title" class="text-xl font-semibold tracking-tight">{{ current.title }}</h2>
-                    <p v-if="current.message" id="dialog-message" class="mt-2 text-white/85 leading-relaxed">{{ current.message }}</p>
+                    <p v-if="current.message" id="dialog-message" class="mt-2 text-ink/85 leading-relaxed">{{ current.message }}</p>
 
                     <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                         <button
                             v-if="current.kind === 'confirm'"
                             ref="cancelButton"
-                            class="glass-button rounded-full px-5 py-2.5 cursor-pointer"
+                            class="btn-secondary px-5 py-2.5 cursor-pointer"
                             @click="close(false)"
                         >{{ current.cancelLabel }}</button>
                         <button
                             ref="confirmButton"
                             class="rounded-full px-6 py-2.5 cursor-pointer"
-                            :class="current.tone === 'danger' ? 'danger-button' : 'accent-button'"
+                            :class="current.tone === 'danger' ? 'btn-danger' : 'btn-primary'"
                             @click="close(true)"
                         >{{ current.confirmLabel }}</button>
                     </div>

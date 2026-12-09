@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import { STORAGE_RISKS } from '~/utils/app-info'
+
 // Small "i" button that explains where the user's data lives and how it can be lost.
 const isOpen = ref(false)
 const root = ref<HTMLElement | null>(null)
@@ -38,8 +40,8 @@ onBeforeUnmount(() => {
     <div ref="root" class="sm:relative">
         <button
             ref="trigger"
-            class="flex size-7 items-center justify-center rounded-full text-white/70 hover:text-white hover:bg-white/15 cursor-pointer transition-colors"
-            :class="isOpen ? 'bg-white/15 text-white' : ''"
+            class="flex size-7 items-center justify-center rounded-full text-ink/70 hover:text-ink hover:bg-tint/15 cursor-pointer transition-colors"
+            :class="isOpen ? 'bg-tint/15 text-ink' : ''"
             aria-label="Where your data is saved"
             :aria-expanded="isOpen"
             aria-controls="storage-info"
@@ -55,17 +57,15 @@ onBeforeUnmount(() => {
                 v-if="isOpen"
                 id="storage-info"
                 role="note"
-                class="glass absolute inset-x-0 top-full z-30 mt-2 origin-top-left rounded-2xl p-4 text-sm leading-relaxed sm:right-auto sm:w-80"
+                class="surface absolute inset-x-0 top-full z-30 mt-2 origin-top-left rounded-card p-4 text-sm leading-relaxed sm:right-auto sm:w-80"
             >
                 <p class="font-semibold text-base">Saved in this browser</p>
-                <p class="mt-1.5 text-white/85">
+                <p class="mt-1.5 text-ink/85">
                     Your spaces and timers are saved only on this device, in this browser. Nothing is sent to a server, and nothing syncs between devices.
                 </p>
                 <p class="mt-3 font-semibold">Your data will be deleted if you:</p>
-                <ul class="mt-1.5 space-y-1 text-white/85 list-disc pl-5 marker:text-white/50">
-                    <li>clear your browser data or this site's data</li>
-                    <li>uninstall the app, on some phones</li>
-                    <li>use Safari without adding the app to your home screen, and don't open it for 7 days</li>
+                <ul class="mt-1.5 space-y-1 text-ink/85 list-disc pl-5 marker:text-ink/50">
+                    <li v-for="risk in STORAGE_RISKS" :key="risk">{{ risk }}</li>
                 </ul>
             </div>
         </Transition>

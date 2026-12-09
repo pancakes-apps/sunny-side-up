@@ -27,11 +27,11 @@ const handleReset = async () => {
 
 <template>
     <section class="flex w-full flex-col items-center" aria-label="Timer">
-        <!-- session switch: the glass indicator slides to the session on screen,
-             the blue dot marks the session that's up now -->
-        <div class="glass rise-in relative grid grid-cols-2 rounded-full p-1 text-sm" role="tablist">
+        <!-- session switch: the thumb slides to the session on screen,
+             the dot marks the session that's up now -->
+        <div class="surface rise-in relative grid grid-cols-2 rounded-full p-1 text-sm" role="tablist">
             <span
-                class="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-white/25 shadow-[inset_0_1px_0_rgb(255_255_255/0.55),0_4px_12px_-4px_rgb(27_22_64/0.3)] transition-transform duration-500 ease-spring"
+                class="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full switch-thumb transition-transform duration-500 ease-spring"
                 :class="sessionId === 2 ? 'translate-x-full' : ''"
                 aria-hidden="true"
             />
@@ -41,11 +41,11 @@ const handleReset = async () => {
                 role="tab"
                 :aria-selected="sessionId === session.id"
                 class="relative flex items-center justify-center gap-2 rounded-full px-4 py-2 sm:px-5 cursor-pointer transition-colors"
-                :class="sessionId === session.id ? 'text-white' : 'text-white/75 hover:text-white'"
+                :class="sessionId === session.id ? 'text-ink' : 'text-ink/75 hover:text-ink'"
                 @click="sessionId = session.id"
             >
                 <span
-                    class="size-2 rounded-full bg-blue ring-1 ring-white/80 transition-transform duration-500 ease-spring"
+                    class="size-2 rounded-full bg-live ring-1 ring-ink/80 transition-transform duration-500 ease-spring"
                     :class="timerStore.activeSession?.id === session.id ? 'scale-100' : 'scale-0'"
                     aria-hidden="true"
                 />
@@ -58,7 +58,7 @@ const handleReset = async () => {
         </Transition>
 
         <button
-            class="rise-in [animation-delay:160ms] mt-8 text-sm text-white/65 hover:text-white underline-offset-4 hover:underline cursor-pointer transition-colors"
+            class="rise-in [animation-delay:160ms] mt-8 text-sm text-ink/65 hover:text-ink underline-offset-4 hover:underline cursor-pointer transition-colors"
             @click="handleReset"
         >Reset both sessions</button>
     </section>
