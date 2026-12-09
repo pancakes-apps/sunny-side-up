@@ -40,6 +40,22 @@ export const useTimerStore = defineStore('timer-store', () => {
 
     // whole seconds for the display, rounded up like any countdown: it shows 04:00:00
     // until a full second has passed, and 00:00:00 only when time is really up
+    // how much of a session is used up, 0 to 1, for the ring and the day bar.
+    // `at` reads it at an exact moment instead of the last tick (for smooth fills)
+    const getSessionProgress = (sessionId: number, at?: number): number => {
+        const session = SESSIONS.value.find(s => s.id === sessionId)
+        if (!session) {
+            return 0
+        }
+
+        const lengthMs = (session.length ?? DEFAULT_SESSION_TIME) * 1000
+        if (lengthMs <= 0) {
+            return 1
+        }
+
+        return Math.min(Math.max(1 - remainingMs(session, at ?? nowTick.value) / lengthMs, 0), 1)
+    }
+
     const getRemainingSessionTime = (sessionId: number): number => {
         const session = SESSIONS.value.find(s => s.id === sessionId)
 
@@ -58,7 +74,11 @@ export const useTimerStore = defineStore('timer-store', () => {
             return
         }
 
+        // the time already used stays used: the new time replaces only what's left, so the
+        // ring and the day bar keep showing the part of the session that's done
+        const used = Math.max((session.length ?? DEFAULT_SESSION_TIME) - session.time, 0)
         session.time = time
+        session.length = used + time
     }
 
     // id of the pending tick (a timeout); undefined when nothing runs in this window
@@ -192,8 +212,8 @@ export const useTimerStore = defineStore('timer-store', () => {
     }
 
     const defaultSessions = (): Session[] => [
-        { id: 1, active: true, time: DEFAULT_SESSION_TIME, startedAt: undefined, duration: undefined, },
-        { id: 2, active: false, time: DEFAULT_SESSION_TIME, startedAt: undefined, duration: undefined, },
+        { id: 1, active: true, time: DEFAULT_SESSION_TIME, startedAt: undefined, duration: undefined, length: DEFAULT_SESSION_TIME, },
+        { id: 2, active: false, time: DEFAULT_SESSION_TIME, startedAt: undefined, duration: undefined, length: DEFAULT_SESSION_TIME, },
     ]
 
     const resetToDefaults = () => {
@@ -337,6 +357,7 @@ export const useTimerStore = defineStore('timer-store', () => {
         resetToDefaults,
         resumeAfterLoad,
         getRemainingSessionTime,
+        getSessionProgress,
     }
 }, {
     persist: {

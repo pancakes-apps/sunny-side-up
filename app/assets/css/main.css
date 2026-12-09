@@ -10,6 +10,7 @@
     --color-on-accent: var(--theme-on-accent);
     --color-danger: var(--theme-danger);
     --color-live: var(--theme-live);
+    --color-accent-2: var(--theme-accent-2);
     --radius-card: var(--theme-radius-card);
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
 
@@ -38,6 +39,7 @@
     --theme-danger: #EF476F;
     --theme-on-danger: #14142E;
     --theme-live: #A7C957;
+    --theme-accent-2: #3A5C8E;
     --theme-text-shadow: none;
     --theme-glow: none;
     --theme-focus: #14142E;
@@ -83,6 +85,7 @@
     --theme-danger: #F0607E;
     --theme-on-danger: #FFFFFF;
     --theme-live: #6A97FA;
+    --theme-accent-2: #F7A8E8;
     /* keeps white text readable over the bright pink end of the gradient */
     --theme-text-shadow: 0 1px 2px rgb(27 22 64 / 0.2);
     --theme-glow: 0 0 40px rgb(106 151 250 / 0.6), 0 1px 2px rgb(27 22 64 / 0.2);
@@ -158,6 +161,36 @@ body::before {
 ::view-transition-new(root) {
     animation-duration: 450ms;
     animation-timing-function: var(--ease-out-soft);
+}
+
+/* pinning spaces in the yolk: the timer glides to its new centre, the spaces slide in
+   from the right, and the header's Spaces button morphs into the pin (see useLayout) */
+.vt-yolk-timer { view-transition-name: yolk-timer; }
+.vt-pinned-spaces { view-transition-name: pinned-spaces; }
+.vt-spaces-toggle { view-transition-name: spaces-toggle; }
+
+::view-transition-group(yolk-timer),
+::view-transition-group(spaces-toggle) {
+    animation-duration: 450ms;
+    animation-timing-function: var(--ease-out-soft);
+}
+
+::view-transition-old(spaces-toggle),
+::view-transition-new(spaces-toggle) {
+    height: 100%;
+    animation-duration: 300ms;
+}
+
+::view-transition-new(pinned-spaces) {
+    animation: pinned-in 450ms var(--ease-out-soft) both;
+}
+
+::view-transition-old(pinned-spaces) {
+    animation: pinned-in 300ms var(--ease-out-soft) reverse both;
+}
+
+@keyframes pinned-in {
+    from { opacity: 0; transform: translateX(2.5rem); }
 }
 
 /* ================= shared pieces =================
@@ -494,6 +527,12 @@ body::before {
 
 .welcome-sub {
     animation: welcome-rise 700ms var(--ease-out-soft) 650ms backwards;
+}
+
+/* the split layout's timer pane: a warm tint of the accent */
+.split-pane {
+    background: color-mix(in srgb, var(--theme-accent) 16%, transparent);
+    border: 2px solid color-mix(in srgb, var(--theme-accent) 30%, transparent);
 }
 
 /* settings: a drawer from the right on larger screens, a sheet from the bottom on phones */

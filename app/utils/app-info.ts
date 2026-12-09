@@ -13,7 +13,7 @@ export const SAVED_DATA = [
     'your spaces and to-dos',
     'both timers, and when a running session started, so it keeps going after a refresh',
     'your notifications, each for up to 12 hours',
-    'your theme, and whether you’ve taken the tour',
+    'your theme, layout and date settings, and whether you’ve taken the tour',
 ]
 
 // what deletes the data saved in this browser
