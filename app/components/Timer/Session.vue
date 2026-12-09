@@ -10,7 +10,8 @@ const isSessionRunning = computed(() => {
 // only the session that's up now can be started
 const isUpNow = computed(() => timerStore.activeSession?.id === sessionId)
 
-const sessionTime = timerStore.getSessionTime()
+// this session's own time left, in whole seconds
+const sessionTime = computed(() => timerStore.getRemainingSessionTime(sessionId))
 
 // edited as two-digit text, so the editor reads like the timer ("03", not "3")
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -46,13 +47,9 @@ const handleSaveTime = () => {
     const m = Math.min(59, Math.max(0, Number(sessionTimeInMinutes.value) || 0))
     const s = Math.min(59, Math.max(0, Number(sessionTimeInSeconds.value) || 0))
 
-    timerStore.editTime(h * 3600 + m * 60 + s)
+    timerStore.editTime(sessionId, h * 3600 + m * 60 + s)
     editSessionTime.value = false
 }
-
-onMounted(() => {
-    timerStore.setCurrentSessionComponentId(sessionId)
-})
 </script>
 
 <template>
@@ -126,13 +123,13 @@ onMounted(() => {
     width: 1.3em;
     min-width: 0;
     text-align: center;
-    background: rgb(255 255 255 / 0.12);
+    background: color-mix(in srgb, var(--theme-tint) 9%, transparent);
     border-radius: 0.15em;
     outline: none;
     transition: background-color 150ms ease;
 }
 
 .time-input:focus {
-    background: rgb(255 255 255 / 0.24);
+    background: color-mix(in srgb, var(--theme-tint) 18%, transparent);
 }
 </style>

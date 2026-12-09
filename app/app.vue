@@ -11,6 +11,7 @@
     </main>
     <LayoutFooter />
     <NuxtPwaManifest />
+    <NotificationsPanel />
     <SettingsPanel />
     <AppDialog />
     <Onboarding />

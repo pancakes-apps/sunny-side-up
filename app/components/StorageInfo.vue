@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { STORAGE_RISKS } from '~/utils/app-info'
+import { SAVED_DATA, STORAGE_RISKS, STORAGE_SUMMARY } from '~/utils/app-info'
 
 // Small "i" button that explains where the user's data lives and how it can be lost.
 const isOpen = ref(false)
@@ -60,10 +60,12 @@ onBeforeUnmount(() => {
                 class="surface absolute inset-x-0 top-full z-30 mt-2 origin-top-left rounded-card p-4 text-sm leading-relaxed sm:right-auto sm:w-80"
             >
                 <p class="font-semibold text-base">Saved in this browser</p>
-                <p class="mt-1.5 text-ink/85">
-                    Your spaces and timers are saved only on this device, in this browser. Nothing is sent to a server, and nothing syncs between devices.
-                </p>
-                <p class="mt-3 font-semibold">Your data will be deleted if you:</p>
+                <p class="mt-1.5 text-ink/85">{{ STORAGE_SUMMARY }}</p>
+                <p class="mt-3 font-semibold">What's saved:</p>
+                <ul class="mt-1.5 space-y-1 text-ink/85 list-disc pl-5 marker:text-ink/50">
+                    <li v-for="item in SAVED_DATA" :key="item">{{ item }}</li>
+                </ul>
+                <p class="mt-3 font-semibold">It will all be deleted if you:</p>
                 <ul class="mt-1.5 space-y-1 text-ink/85 list-disc pl-5 marker:text-ink/50">
                     <li v-for="risk in STORAGE_RISKS" :key="risk">{{ risk }}</li>
                 </ul>
