@@ -27,7 +27,7 @@ const steps: Step[] = [
         image: { src: 'timer.jpg', alt: 'The timer showing session one running', kind: 'card' },
         points: [
             'Start session one. When it ends, session two is up next.',
-            'Pause whenever you need to. Refreshing the page pauses it too.',
+            'It keeps running while you use other apps or lock your phone. Pause it whenever you need to.',
             'Use Edit time to change how long a session is, while it’s paused.',
         ],
     },
@@ -52,7 +52,7 @@ const steps: Step[] = [
     {
         title: 'Your data stays with you',
         points: [
-            'Your spaces and timers are saved only in this browser, on this device. Nothing is sent to a server, and nothing syncs between devices.',
+            'Your spaces, to-dos, timers, notifications and theme are saved only in this browser, on this device. Nothing is sent to a server, and nothing syncs between devices.',
         ],
     },
 ]
@@ -255,14 +255,14 @@ onBeforeUnmount(() => {
                                             <p class="mt-3 text-ink/85 leading-relaxed">{{ current.points![0] }}</p>
 
                                             <div class="mt-5 rounded-2xl border border-danger/45 bg-danger/15 p-4">
-                                                <p class="font-semibold">Your data will be deleted if you:</p>
+                                                <p class="font-semibold">It will all be deleted if you:</p>
                                                 <ul class="mt-2 space-y-1.5 list-disc pl-5 text-ink/90 marker:text-ink/60">
                                                     <li v-for="risk in RISKS" :key="risk">{{ risk }}</li>
                                                 </ul>
                                             </div>
 
                                             <p class="mt-4 text-sm text-ink/75">
-                                                You can read this again any time from the ⓘ next to Spaces.
+                                                You can read this again any time in Settings, or from the ⓘ next to Spaces.
                                             </p>
                                         </div>
                                     </template>

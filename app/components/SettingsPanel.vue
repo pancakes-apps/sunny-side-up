@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { APP_DESCRIPTION, REPO_URL, SITE_URL, STORAGE_RISKS } from '~/utils/app-info'
+import { APP_DESCRIPTION, REPO_URL, SAVED_DATA, SITE_URL, STORAGE_RISKS, STORAGE_SUMMARY } from '~/utils/app-info'
 
 const { isOpen, open, close } = useSettings()
 const { open: openTour } = useOnboarding()
@@ -130,10 +130,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                         <!-- your data -->
                         <section aria-labelledby="settings-data" class="border-t border-line pt-6">
                             <h3 id="settings-data" class="text-lg font-semibold tracking-tight">Your data</h3>
-                            <p class="mt-1 text-sm text-ink/85 leading-relaxed">
-                                Your spaces and timers are saved only in this browser, on this device. Nothing is sent to a server, and nothing syncs between devices.
-                            </p>
-                            <p class="mt-3 text-sm font-semibold">It will be deleted if you:</p>
+                            <p class="mt-1 text-sm text-ink/85 leading-relaxed">{{ STORAGE_SUMMARY }}</p>
+                            <p class="mt-3 text-sm font-semibold">What's saved:</p>
+                            <ul class="mt-1.5 space-y-1 text-sm text-ink/85 list-disc pl-5 marker:text-ink/50">
+                                <li v-for="item in SAVED_DATA" :key="item">{{ item }}</li>
+                            </ul>
+                            <p class="mt-3 text-sm font-semibold">It will all be deleted if you:</p>
                             <ul class="mt-1.5 space-y-1 text-sm text-ink/85 list-disc pl-5 marker:text-ink/50">
                                 <li v-for="risk in STORAGE_RISKS" :key="risk">{{ risk }}</li>
                             </ul>
