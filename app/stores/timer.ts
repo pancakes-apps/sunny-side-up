@@ -1,4 +1,8 @@
+const sessionName = (id: number | undefined) => (id === 2 ? 'Session two' : 'Session one')
+
 export const useTimerStore = defineStore('timer-store', () => {
+    const dialog = useDialog()
+
     const DEFAULT_SESSION_TIME:number =  4 * 60 * 60
     const SESSIONS = ref<Session[]>([
         { 
@@ -59,7 +63,10 @@ export const useTimerStore = defineStore('timer-store', () => {
 
     const startSession = (sessionId: number) => {
         if (activeSession.value?.id !== sessionId) {
-            alert(`You must finish the current session to get started. Current session: ${activeSession.value?.id}`)
+            dialog.alert({
+                title: `${sessionName(activeSession.value?.id)} is up now`,
+                message: `Finish ${sessionName(activeSession.value?.id).toLowerCase()} before starting this one.`,
+            })
 
             return
         }
@@ -88,7 +95,10 @@ export const useTimerStore = defineStore('timer-store', () => {
 
     const pauseSession = (sessionId: number) => {
         if (activeSession.value?.id !== sessionId) {
-            alert(`You must finish the current session to get started. Current session: ${activeSession.value?.id}`)
+            dialog.alert({
+                title: `${sessionName(activeSession.value?.id)} is up now`,
+                message: 'Only the session that\'s running can be paused.',
+            })
 
             return
         }
@@ -118,7 +128,11 @@ export const useTimerStore = defineStore('timer-store', () => {
         if (next) {
             next.active = true
 
-            alert(`session: ${next.id === 1 ? 2 : 1} has ended now you can start with session ${next.id}`)
+            dialog.alert({
+                title: `${sessionName(ended.id)} is done`,
+                message: `${sessionName(next.id)} is up next. Start it when you're ready.`,
+                confirmLabel: 'Okay',
+            })
         }
     }
 
@@ -222,6 +236,9 @@ export const useTimerStore = defineStore('timer-store', () => {
     }
 }, {
     persist: {
+        beforeHydrate: () => {
+            moveCookieToLocalStorage('timer-store')
+        },
         serializer: {
             serialize: (state) => {
                 const { runningIntervalId, ...rest } = state

@@ -25,6 +25,11 @@ export default defineNuxtConfig({
                 ]
             }
     },
+    // save stores in localStorage: the module's default is session cookies, which
+    // are capped at ~4 KB and can be cleared when the browser closes
+    piniaPluginPersistedstate: {
+        storage: 'localStorage',
+    },
     pwa: {
         manifest: {
           name: 'sunny-side-up',
@@ -41,7 +46,8 @@ export default defineNuxtConfig({
         },
     
         workbox: {
-          globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
+          // jpg: the tour's screenshots, so it works offline too
+          globPatterns: ['**/*.{js,css,html,png,jpg,svg,ico,woff2}'],
         },
     
         // lets the SW work while you run `nuxt dev`
