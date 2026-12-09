@@ -1,5 +1,5 @@
 export type Goal = {
-    id: number;
+    id: string;
     description: string;
     checked: boolean;
 }
