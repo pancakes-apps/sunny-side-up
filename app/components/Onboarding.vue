@@ -8,7 +8,7 @@ const shot = (file: string, themeId: string = theme.value) => themeShot(file, th
 
 type Step = {
     title: string
-    kind?: 'look'
+    kind?: 'look' | 'layout'
     image?: { src: string; alt: string; kind: 'wide' | 'card' | 'phone' }
     points?: string[]
 }
@@ -16,17 +16,21 @@ type Step = {
 const steps: Step[] = [
     {
         title: 'Sunny Side Up',
-        image: { src: 'desktop.jpg', alt: 'The app with two spaces of to-dos on the left and a running timer on the right', kind: 'wide' },
+        image: { src: 'desktop.jpg', alt: 'The app with a running timer in its ring and two spaces of to-dos beside it', kind: 'wide' },
     },
     {
         title: 'Pick your look',
         kind: 'look',
     },
     {
+        title: 'Arrange your page',
+        kind: 'layout',
+    },
+    {
         title: 'Two sessions, one day',
-        image: { src: 'timer.jpg', alt: 'The timer showing session one running', kind: 'card' },
+        image: { src: 'timer.jpg', alt: 'The timer in its ring, with session one running', kind: 'card' },
         points: [
-            'Start session one. When it ends, session two is up next.',
+            'Start session one. When it ends, session two is up next. The ring fills as your day goes.',
             'It keeps running while you use other apps or lock your phone. Pause it whenever you need to.',
             'Use Edit time to change how long a session is, while it’s paused.',
         ],
@@ -35,7 +39,7 @@ const steps: Step[] = [
         title: 'Spaces for your to-dos',
         image: { src: 'spaces.jpg', alt: 'A space called Work with four items, one of them ticked', kind: 'card' },
         points: [
-            'Make a space for each project, like Work or Personal.',
+            'Make a space for each project, like Work or Personal. In the Yolk layout, open them from Spaces at the top.',
             'Tick an item and it moves to the bottom of its space.',
             'Drag an item by the dots on its left to reorder it. Tap a space’s name to open or close it.',
         ],
@@ -52,7 +56,7 @@ const steps: Step[] = [
     {
         title: 'Your data stays with you',
         points: [
-            'Your spaces, to-dos, timers, notifications and theme are saved only in this browser, on this device. Nothing is sent to a server, and nothing syncs between devices.',
+            'Your spaces, to-dos, timers, notifications, theme, layout and date settings are saved only in this browser, on this device. Nothing is sent to a server, and nothing syncs between devices.',
         ],
     },
 ]
@@ -238,9 +242,18 @@ onBeforeUnmount(() => {
                                     <template v-else-if="current.kind === 'look'">
                                         <h2 id="tour-title" class="text-2xl sm:text-3xl font-semibold tracking-tight">{{ current.title }}</h2>
                                         <p class="mt-2 text-ink/85 leading-relaxed">
-                                            Same app, two looks. You can switch any time in Settings, behind the gear in the top corner.
+                                            Same app, two looks. You can switch any time in Settings, behind the gear at the top.
                                         </p>
                                         <ThemeOptions class="mt-5" />
+                                    </template>
+
+                                    <!-- pick a layout: changes the page behind the tour live -->
+                                    <template v-else-if="current.kind === 'layout'">
+                                        <h2 id="tour-title" class="text-2xl sm:text-3xl font-semibold tracking-tight">{{ current.title }}</h2>
+                                        <p class="mt-2 text-ink/85 leading-relaxed">
+                                            Three ways to lay out the timer and your spaces. Pick one now, and change it any time in Settings.
+                                        </p>
+                                        <LayoutOptions class="mt-5" />
                                     </template>
 
                                     <!-- your data -->

@@ -64,11 +64,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div ref="root">
-        <!-- the bell: next to the settings gear -->
+    <div ref="root" class="relative">
+        <!-- the bell: in the header, next to the settings gear -->
         <button
             ref="bell"
-            class="notifications-bell surface fixed right-16 top-3 z-40 flex size-11 items-center justify-center rounded-full cursor-pointer sm:right-[4.5rem] sm:top-5"
+            class="notifications-bell surface relative flex size-11 items-center justify-center rounded-full cursor-pointer"
             :aria-label="store.unreadCount ? `Notifications, ${store.unreadCount} new` : 'Notifications'"
             :aria-expanded="isOpen"
             aria-controls="notifications-panel"
@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
             <section
                 v-if="isOpen"
                 id="notifications-panel"
-                class="surface fixed inset-x-3 top-16 z-40 flex max-h-[min(32rem,calc(100dvh-5rem))] origin-top-right flex-col rounded-card sm:left-auto sm:right-5 sm:top-[4.5rem] sm:w-96"
+                class="surface absolute -right-[3.25rem] top-full z-40 mt-2 flex w-[min(24rem,calc(100vw-2rem))] max-h-[min(32rem,calc(100dvh-6rem))] origin-top-right flex-col rounded-card"
                 aria-labelledby="notifications-title"
             >
                 <header class="flex items-center justify-between gap-3 px-5 pb-2 pt-4">

@@ -18,7 +18,7 @@ const handleAddSpace = () => {
 <template>
     <section class="w-full" aria-labelledby="spaces-heading">
         <!-- z-10 keeps the info box above the cards below it -->
-        <div class="rise-in [animation-delay:120ms] relative z-10 mb-5 flex items-center justify-between gap-4">
+        <div class="rise-in [animation-delay:120ms] relative z-10 mb-5 flex min-h-12 items-center justify-between gap-4">
             <div class="flex items-center gap-1.5">
                 <h2 id="spaces-heading" class="text-2xl sm:text-3xl font-medium tracking-tight">Spaces</h2>
                 <StorageInfo />
@@ -36,7 +36,7 @@ const handleAddSpace = () => {
 
         <!-- cards rise in one after another when the app opens, then animate when
              added or deleted -->
-        <TransitionGroup tag="div" name="card" appear class="grid items-start gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))]">
+        <TransitionGroup tag="div" name="card" appear class="grid items-start gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))]">
             <SpaceCard
                 v-for="(space, index) in spacesStore.spaces"
                 :key="space.id"

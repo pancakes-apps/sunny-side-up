@@ -52,10 +52,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-    <!-- the gear: pinned to the top corner -->
+    <!-- the gear: sits in the header -->
     <button
         ref="gearButton"
-        class="settings-gear surface fixed right-3 top-3 z-40 flex size-11 items-center justify-center rounded-full cursor-pointer sm:right-5 sm:top-5"
+        class="settings-gear surface flex size-11 items-center justify-center rounded-full cursor-pointer"
         aria-label="Settings"
         :aria-expanded="isOpen"
         aria-controls="settings-panel"
@@ -125,6 +125,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                             <h3 id="settings-theme" class="text-lg font-semibold tracking-tight">Theme</h3>
                             <p class="mt-1 text-sm text-ink/75">Pick how the app looks. It changes right away.</p>
                             <ThemeOptions class="mt-4" />
+                        </section>
+
+                        <!-- layout -->
+                        <section aria-labelledby="settings-layout" class="border-t border-line pt-6">
+                            <h3 id="settings-layout" class="text-lg font-semibold tracking-tight">Layout</h3>
+                            <p class="mt-1 text-sm text-ink/75">How the timer and your spaces sit on the page.</p>
+                            <LayoutOptions class="mt-4" />
+                        </section>
+
+                        <!-- date -->
+                        <section aria-labelledby="settings-date" class="border-t border-line pt-6">
+                            <h3 id="settings-date" class="text-lg font-semibold tracking-tight">Date</h3>
+                            <p class="mt-1 text-sm text-ink/75">Today’s date above the timer, with the Hijri date if you like.</p>
+                            <DateOptions class="mt-4" />
                         </section>
 
                         <!-- your data -->
