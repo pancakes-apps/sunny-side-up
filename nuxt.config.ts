@@ -19,6 +19,17 @@ export default defineNuxtConfig({
     app: {
         head: {
             title: 'Sunny Side Up',
+                meta: [
+                    { name: 'theme-color', content: '#FDF0DD' },
+                ],
+                // apply the saved theme before anything draws, so there's no flash
+                // of the default theme (keep in step with app/composables/useTheme.ts)
+                script: [
+                    {
+                        tagPosition: 'head',
+                        innerHTML: "(function(){var t;try{t=localStorage.getItem('sunny-side-up:theme')}catch(e){}if(t!=='glass'&&t!=='pancakes')t='pancakes';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=\"theme-color\"]');if(m)m.setAttribute('content',t==='glass'?'#9C9FDE':'#FDF0DD')})()",
+                    },
+                ],
                 link: [
                     { rel: 'icon', type: 'image/x-icon', href: '/favicon.svg' },
                     { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap' },
@@ -35,8 +46,8 @@ export default defineNuxtConfig({
           name: 'sunny-side-up',
           short_name: 'sunny-side-up',
           description: 'split your day into two sessions',
-          theme_color: '#ffffff',
-          background_color: '#ffffff',
+          theme_color: '#FDF0DD',
+          background_color: '#FDF0DD',
           display: 'standalone',
           icons: [
             { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

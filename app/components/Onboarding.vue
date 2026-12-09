@@ -1,11 +1,14 @@
 <script lang="ts" setup>
-const { isOpen, finish, hasSeenTour, open } = useOnboarding()
+import { APP_DESCRIPTION, REPO_URL, SITE_URL, STORAGE_RISKS, themeShot } from '~/utils/app-info'
 
-const REPO_URL = 'https://github.com/pancakes-apps/sunny-side-up'
-const SITE_URL = 'https://usepancakes.com'
+const { isOpen, finish, hasSeenTour, open } = useOnboarding()
+const { themes, theme } = useTheme()
+
+const shot = (file: string, themeId: string = theme.value) => themeShot(file, themeId)
 
 type Step = {
     title: string
+    kind?: 'look'
     image?: { src: string; alt: string; kind: 'wide' | 'card' | 'phone' }
     points?: string[]
 }
@@ -13,11 +16,15 @@ type Step = {
 const steps: Step[] = [
     {
         title: 'Sunny Side Up',
-        image: { src: '/onboarding/desktop.jpg', alt: 'The app with two spaces of to-dos on the left and a running timer on the right', kind: 'wide' },
+        image: { src: 'desktop.jpg', alt: 'The app with two spaces of to-dos on the left and a running timer on the right', kind: 'wide' },
+    },
+    {
+        title: 'Pick your look',
+        kind: 'look',
     },
     {
         title: 'Two sessions, one day',
-        image: { src: '/onboarding/timer.jpg', alt: 'The timer showing session one running', kind: 'card' },
+        image: { src: 'timer.jpg', alt: 'The timer showing session one running', kind: 'card' },
         points: [
             'Start session one. When it ends, session two is up next.',
             'Pause whenever you need to. Refreshing the page pauses it too.',
@@ -26,7 +33,7 @@ const steps: Step[] = [
     },
     {
         title: 'Spaces for your to-dos',
-        image: { src: '/onboarding/spaces.jpg', alt: 'A space called Work with four items, one of them ticked', kind: 'card' },
+        image: { src: 'spaces.jpg', alt: 'A space called Work with four items, one of them ticked', kind: 'card' },
         points: [
             'Make a space for each project, like Work or Personal.',
             'Tick an item and it moves to the bottom of its space.',
@@ -35,7 +42,7 @@ const steps: Step[] = [
     },
     {
         title: 'Use it like an app',
-        image: { src: '/onboarding/phone.jpg', alt: 'Sunny Side Up on a phone', kind: 'phone' },
+        image: { src: 'phone.jpg', alt: 'Sunny Side Up on a phone', kind: 'phone' },
         points: [
             'On your phone, open your browser’s Share or menu button and choose Add to Home Screen.',
             'On a computer, use the install icon in the address bar.',
@@ -50,11 +57,7 @@ const steps: Step[] = [
     },
 ]
 
-const RISKS = [
-    'clear your browser data or this site’s data',
-    'uninstall the app, on some phones',
-    'use Safari without adding the app to your home screen, and don’t open it for 7 days',
-]
+const RISKS = STORAGE_RISKS
 
 const step = ref(0)
 const direction = ref<1 | -1>(1)
@@ -155,7 +158,7 @@ onMounted(() => {
     window.addEventListener('keydown', onKeydown)
 
     // warm the cache so screenshots don't pop in between steps
-    steps.forEach(s => s.image && (new Image().src = s.image.src))
+    themes.forEach(t => steps.forEach(s => s.image && (new Image().src = shot(s.image.src, t.id))))
     new Image().src = '/pwa-512x512.png'
 
     if (!hasSeenTour()) {
@@ -183,19 +186,19 @@ onBeforeUnmount(() => {
                     <div
                         v-if="phase === 'tour'"
                         ref="panel"
-                        class="tour-panel glass flex h-[94dvh] w-full max-w-xl flex-col rounded-t-[2rem] sm:h-[min(46rem,92dvh)] sm:rounded-[2rem]"
+                        class="tour-panel surface flex h-[94dvh] w-full max-w-xl flex-col rounded-t-[2rem] sm:h-[min(46rem,92dvh)] sm:rounded-[2rem]"
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="tour-title"
                     >
                         <!-- top bar -->
                         <div class="flex items-center justify-between px-6 pt-5">
-                            <p class="text-sm text-white/70 tabular-nums" aria-live="polite">
+                            <p class="text-sm text-ink/70 tabular-nums" aria-live="polite">
                                 {{ step + 1 }} of {{ steps.length }}
                             </p>
                             <button
                                 v-if="!isLast"
-                                class="rounded-full px-3 py-1.5 text-sm text-white/80 hover:text-white hover:bg-white/15 cursor-pointer transition-colors"
+                                class="rounded-full px-3 py-1.5 text-sm text-ink/80 hover:text-ink hover:bg-tint/15 cursor-pointer transition-colors"
                                 @click="finish"
                             >Skip tour</button>
                         </div>
@@ -209,13 +212,13 @@ onBeforeUnmount(() => {
                                         <div class="flex flex-col items-center text-center">
                                             <img src="/pwa-192x192.png" alt="" width="88" height="88" class="tour-logo size-20 sm:size-22 drop-shadow-[0_10px_24px_rgb(27_22_64/0.35)]">
                                             <h2 id="tour-title" class="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight">Sunny Side Up</h2>
-                                            <p class="mt-2 max-w-sm text-white/85 leading-relaxed">
-                                                Split your day into two focused sessions, and keep your to-dos in one place.
+                                            <p class="mt-2 max-w-sm text-ink/85 leading-relaxed">
+                                                {{ APP_DESCRIPTION }}
                                             </p>
-                                            <p class="mt-3 flex items-center gap-3 text-sm text-white/75">
-                                                <span>by <a :href="SITE_URL" target="_blank" rel="noopener" class="font-semibold text-white underline-offset-4 hover:underline">Pancakes</a></span>
-                                                <span aria-hidden="true" class="text-white/40">|</span>
-                                                <a :href="REPO_URL" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-white underline-offset-4 hover:underline">
+                                            <p class="mt-3 flex items-center gap-3 text-sm text-ink/75">
+                                                <span>by <a :href="SITE_URL" target="_blank" rel="noopener" class="font-semibold text-ink underline-offset-4 hover:underline">Pancakes</a></span>
+                                                <span aria-hidden="true" class="text-ink/40">|</span>
+                                                <a :href="REPO_URL" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-ink underline-offset-4 hover:underline">
                                                     <svg viewBox="0 0 16 16" fill="currentColor" class="size-4" aria-hidden="true">
                                                         <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
                                                     </svg>
@@ -224,32 +227,41 @@ onBeforeUnmount(() => {
                                             </p>
                                         </div>
                                         <img
-                                            :src="steps[0]!.image!.src"
+                                            :src="shot(steps[0]!.image!.src)"
                                             :alt="steps[0]!.image!.alt"
                                             width="800" height="500"
-                                            class="mt-6 w-full rounded-2xl border border-white/25 shadow-[0_20px_40px_-20px_rgb(27_22_64/0.6)]"
+                                            class="mt-6 w-full rounded-2xl border border-line shadow-[0_20px_40px_-20px_rgb(27_22_64/0.6)]"
                                         >
+                                    </template>
+
+                                    <!-- pick a theme: changes the app (and this tour) live -->
+                                    <template v-else-if="current.kind === 'look'">
+                                        <h2 id="tour-title" class="text-2xl sm:text-3xl font-semibold tracking-tight">{{ current.title }}</h2>
+                                        <p class="mt-2 text-ink/85 leading-relaxed">
+                                            Same app, two looks. You can switch any time in Settings, behind the gear in the top corner.
+                                        </p>
+                                        <ThemeOptions class="mt-5" />
                                     </template>
 
                                     <!-- your data -->
                                     <template v-else-if="isLast">
                                         <div class="flex flex-1 flex-col justify-center">
-                                            <div class="mx-auto flex size-16 items-center justify-center rounded-full bg-white/15 border border-white/25">
+                                            <div class="mx-auto flex size-16 items-center justify-center rounded-full bg-tint/15 border border-line">
                                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-8" aria-hidden="true">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25" />
                                                 </svg>
                                             </div>
                                             <h2 id="tour-title" class="mt-5 text-center text-2xl sm:text-3xl font-semibold tracking-tight">{{ current.title }}</h2>
-                                            <p class="mt-3 text-white/85 leading-relaxed">{{ current.points![0] }}</p>
+                                            <p class="mt-3 text-ink/85 leading-relaxed">{{ current.points![0] }}</p>
 
-                                            <div class="mt-5 rounded-2xl border border-[rgb(240_96_126/0.45)] bg-[rgb(240_96_126/0.16)] p-4">
+                                            <div class="mt-5 rounded-2xl border border-danger/45 bg-danger/15 p-4">
                                                 <p class="font-semibold">Your data will be deleted if you:</p>
-                                                <ul class="mt-2 space-y-1.5 list-disc pl-5 text-white/90 marker:text-white/60">
+                                                <ul class="mt-2 space-y-1.5 list-disc pl-5 text-ink/90 marker:text-ink/60">
                                                     <li v-for="risk in RISKS" :key="risk">{{ risk }}</li>
                                                 </ul>
                                             </div>
 
-                                            <p class="mt-4 text-sm text-white/75">
+                                            <p class="mt-4 text-sm text-ink/75">
                                                 You can read this again any time from the ⓘ next to Spaces.
                                             </p>
                                         </div>
@@ -259,16 +271,16 @@ onBeforeUnmount(() => {
                                     <template v-else>
                                         <img
                                             v-if="current.image"
-                                            :src="current.image.src"
+                                            :src="shot(current.image.src)"
                                             :alt="current.image.alt"
                                             :class="current.image.kind === 'phone'
-                                                ? 'mx-auto h-[clamp(13rem,36dvh,21rem)] w-auto rounded-[1.6rem] border-4 border-white/30 shadow-[0_20px_40px_-18px_rgb(27_22_64/0.6)]'
-                                                : 'mx-auto w-full max-w-md rounded-2xl border border-white/25 shadow-[0_20px_40px_-20px_rgb(27_22_64/0.6)]'"
+                                                ? 'mx-auto h-[clamp(13rem,36dvh,21rem)] w-auto rounded-[1.6rem] border-4 border-line shadow-[0_20px_40px_-18px_rgb(27_22_64/0.6)]'
+                                                : 'mx-auto w-full max-w-md rounded-2xl border border-line shadow-[0_20px_40px_-20px_rgb(27_22_64/0.6)]'"
                                         >
                                         <h2 id="tour-title" class="mt-6 text-2xl sm:text-3xl font-semibold tracking-tight">{{ current.title }}</h2>
                                         <ul class="mt-3 space-y-2.5">
-                                            <li v-for="point in current.points" :key="point" class="flex gap-3 text-white/90 leading-relaxed">
-                                                <span class="mt-2.5 size-1.5 shrink-0 rounded-full bg-blue ring-1 ring-white/70" aria-hidden="true" />
+                                            <li v-for="point in current.points" :key="point" class="flex gap-3 text-ink/90 leading-relaxed">
+                                                <span class="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent ring-1 ring-ink/70" aria-hidden="true" />
                                                 <span>{{ point }}</span>
                                             </li>
                                         </ul>
@@ -278,13 +290,13 @@ onBeforeUnmount(() => {
                         </div>
 
                         <!-- bottom bar: progress and navigation -->
-                        <div class="flex items-center justify-between gap-3 border-t border-white/15 px-6 py-4 sm:px-8">
+                        <div class="flex items-center justify-between gap-3 border-t border-line px-6 py-4 sm:px-8">
                             <div class="flex items-center gap-1.5" role="group" aria-label="Tour steps">
                                 <button
                                     v-for="(s, index) in steps"
                                     :key="s.title"
                                     class="h-2 rounded-full cursor-pointer transition-all duration-500 ease-spring"
-                                    :class="index === step ? 'w-6 bg-white' : 'w-2 bg-white/40 hover:bg-white/70'"
+                                    :class="index === step ? 'w-6 bg-ink' : 'w-2 bg-tint/40 hover:bg-tint/70'"
                                     :aria-label="`Go to step ${index + 1}: ${s.title}`"
                                     :aria-current="index === step ? 'step' : undefined"
                                     @click="goTo(index)"
@@ -293,12 +305,12 @@ onBeforeUnmount(() => {
                             <div class="flex items-center gap-2">
                                 <button
                                     v-if="step > 0"
-                                    class="glass-button rounded-full px-4 py-2.5 cursor-pointer"
+                                    class="btn-secondary px-4 py-2.5 cursor-pointer"
                                     @click="back"
                                 >Back</button>
                                 <button
                                     ref="primaryButton"
-                                    class="accent-button rounded-full px-6 py-2.5 cursor-pointer"
+                                    class="btn-primary px-6 py-2.5 cursor-pointer"
                                     @click="next"
                                 >{{ step === 0 ? 'Show me around' : isLast ? 'Start using it' : 'Next' }}</button>
                             </div>
@@ -319,7 +331,7 @@ onBeforeUnmount(() => {
                             <img src="/pwa-512x512.png" alt="" width="144" height="144" class="welcome-logo relative size-32 sm:size-36 drop-shadow-[0_18px_30px_rgb(27_22_64/0.45)]">
                         </div>
                         <p class="welcome-text mt-8 text-3xl sm:text-5xl font-semibold tracking-tight">Welcome to Sunny Side Up</p>
-                        <p class="welcome-sub mt-3 text-lg text-white/85">Have a good day.</p>
+                        <p class="welcome-sub mt-3 text-lg text-ink/85">Have a good day.</p>
                     </div>
                 </Transition>
             </div>

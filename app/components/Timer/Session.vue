@@ -65,7 +65,7 @@ onMounted(() => {
                 v-if="!editSessionTime"
                 class="text-center font-medium tabular-nums leading-none tracking-tight text-[clamp(3.25rem,21cqw,10rem)] transition-[opacity,text-shadow] duration-700"
                 :class="isSessionRunning
-                    ? 'opacity-100 [text-shadow:0_0_40px_rgb(106_151_250/0.6),0_1px_2px_rgb(27_22_64/0.2)]'
+                    ? 'opacity-100 [text-shadow:var(--theme-glow)]'
                     : 'opacity-60'"
                 :aria-label="`${digits[0]} hours ${digits[1]} minutes ${digits[2]} seconds left`"
                 role="timer"
@@ -92,7 +92,7 @@ onMounted(() => {
         <Transition name="fade" mode="out-in">
             <div v-if="!editSessionTime" key="controls" class="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <button
-                    class="accent-button min-w-28 rounded-full px-7 py-2.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none disabled:saturate-50"
+                    class="btn-primary min-w-28 px-7 py-2.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none disabled:saturate-50"
                     :disabled="!isUpNow"
                     @click="handleStartPause"
                 >
@@ -101,20 +101,20 @@ onMounted(() => {
                     </Transition>
                 </button>
                 <button
-                    class="glass-button rounded-full px-5 py-2.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                    class="btn-secondary px-5 py-2.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                     :disabled="isSessionRunning"
                     :title="isSessionRunning ? 'Pause the session to edit its time' : undefined"
                     @click="openEditor"
                 >Edit time</button>
             </div>
             <div v-else key="editor" class="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <button class="accent-button rounded-full px-7 py-2.5 cursor-pointer" @click="handleSaveTime">Save time</button>
-                <button class="glass-button rounded-full px-5 py-2.5 cursor-pointer" @click="editSessionTime = false">Cancel</button>
+                <button class="btn-primary px-7 py-2.5 cursor-pointer" @click="handleSaveTime">Save time</button>
+                <button class="btn-secondary px-5 py-2.5 cursor-pointer" @click="editSessionTime = false">Cancel</button>
             </div>
         </Transition>
 
         <Transition name="fade">
-            <p v-if="!isUpNow && !editSessionTime" class="mt-4 text-sm text-white/75">
+            <p v-if="!isUpNow && !editSessionTime" class="mt-4 text-sm text-ink/75">
                 Finish session {{ sessionId === 1 ? 'two' : 'one' }} to start this one.
             </p>
         </Transition>

@@ -4,9 +4,9 @@ const spacesStore = useSpacesStore()
 </script>
 
 <template>
-    <div class="group flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-white/10 focus-within:bg-white/10 transition-colors">
+    <div class="group flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-tint/10 focus-within:bg-tint/10 transition-colors">
         <span
-            class="drag-handle -mr-1 flex h-7 w-5 shrink-0 items-center justify-center cursor-grab active:cursor-grabbing touch-none text-white/45 hover:text-white lg:opacity-0 lg:group-hover:opacity-100"
+            class="drag-handle -mr-1 flex h-7 w-5 shrink-0 items-center justify-center cursor-grab active:cursor-grabbing touch-none text-ink/45 hover:text-ink lg:opacity-0 lg:group-hover:opacity-100"
             title="Drag to reorder"
             aria-hidden="true"
         >
@@ -18,7 +18,7 @@ const spacesStore = useSpacesStore()
         </span>
         <input
             type="checkbox"
-            class="glass-check"
+            class="check-box"
             :checked="goal.checked"
             :aria-label="goal.checked ? `Mark ${goal.description} as not done` : `Mark ${goal.description} as done`"
             @change="spacesStore.toggleGoal(spaceId, goal.id)"
@@ -32,9 +32,9 @@ const spacesStore = useSpacesStore()
             class="flex-1 min-w-0 bg-transparent outline-none"
             @input="spacesStore.updateGoal(spaceId, goal.id, ($event.target as HTMLInputElement).value)"
         >
-        <p v-else class="flex-1 min-w-0 truncate text-white/60 line-through decoration-white/50">{{ goal.description }}</p>
+        <p v-else class="flex-1 min-w-0 truncate text-ink/60 line-through decoration-ink/50">{{ goal.description }}</p>
         <button
-            class="-my-1 rounded-full p-1.5 cursor-pointer text-white/70 hover:text-white hover:bg-white/15 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+            class="-my-1 rounded-full p-1.5 cursor-pointer text-ink/70 hover:text-ink hover:bg-tint/15 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
             :aria-label="`Delete ${goal.description}`"
             title="Delete"
             @click="spacesStore.removeGoal(spaceId, goal.id)"

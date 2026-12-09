@@ -24,7 +24,7 @@ const handleAddSpace = () => {
                 <StorageInfo />
             </div>
             <button
-                class="glass-button flex items-center gap-1.5 rounded-full px-4 py-2 text-sm cursor-pointer"
+                class="btn-secondary flex items-center gap-1.5 px-4 py-2 text-sm cursor-pointer"
                 @click="handleAddSpace"
             >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-4" aria-hidden="true">
@@ -47,9 +47,9 @@ const handleAddSpace = () => {
         </TransitionGroup>
 
         <Transition name="fade">
-        <div v-if="!spacesStore.spaces.length" class="glass rounded-3xl px-6 py-8 text-center">
-            <p class="text-white/85">Group your to-dos by project, like Work or Personal.</p>
-            <button class="accent-button mt-4 rounded-full px-5 py-2 text-sm cursor-pointer" @click="handleAddSpace">Create a space</button>
+        <div v-if="!spacesStore.spaces.length" class="surface rounded-card px-6 py-8 text-center">
+            <p class="text-ink/85">Group your to-dos by project, like Work or Personal.</p>
+            <button class="btn-primary mt-4 px-5 py-2 text-sm cursor-pointer" @click="handleAddSpace">Create a space</button>
         </div>
         </Transition>
     </section>
