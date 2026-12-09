@@ -87,6 +87,10 @@ That's it — the app should now be running locally, and it will automatically r
 
 This project is licensed under the [MIT License](LICENSE).
 
+## Name and logo
+
+The code is yours to use, change and share, including for commercial work. The names "Sunny Side Up" and "Pancakes" and their logos aren't covered by the license: if you share a changed version, please give it its own name and icon. Talking about the app, linking to it, or saying your project is based on it is always welcome. See [TRADEMARKS.md](TRADEMARKS.md) for the details.
+
 ---
 
 <p align="center">
